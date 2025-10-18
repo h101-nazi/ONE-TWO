@@ -1,0 +1,35 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Transaction {
+  id            String   @id @default(cuid())
+  stripeId      String   @unique
+  amount        Int
+  status        String   // 'success' | 'failed' | 'recovered' | 'pending'
+  customerEmail String
+  createdAt     DateTime @default(now())
+  retryCount    Int      @default(0)
+  nextRetryAt   DateTime?
+}
+
+model Chargeback {
+  id            String   @id @default(cuid())
+  stripeDisputeId String  @unique
+  transactionId String
+  amount        Int
+  status        String   // 'open' | 'won' | 'lost'
+  createdAt     DateTime @default(now())
+}
+
+model Payout {
+  id            String   @id @default(cuid())
+  amount        Int
+  expectedDate  DateTime
+  status        String   // 'pending' | 'paid'
+}
